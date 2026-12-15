@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="uz">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>PulseAudio — Musiqa Pleylist Menejeri</title>
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <div class="app-layout">
+            <aside class="sidebar">
+                <div class="brand">
+                    <div class="brand-logo"><i
+                            class="fa-solid fa-wave-square"></i></div>
+                    <div>
+                        <div class="brand-name">PulseAudio</div>
+                        <div class="brand-tag">Playlist Manager</div>
+                    </div>
+                </div>
+
+                <nav>
+                    <div class="nav-section-title">Menyu</div>
+                    <ul class="nav-list" id="mainNav">
+                        <li class="nav-item active" data-filter="all"><i
+                                class="fa-solid fa-house"></i> Bosh sahifa</li>
+                        <li class="nav-item" data-filter="all"><i
+                                class="fa-solid fa-music"></i> Barcha
+                            qo'shiqlar</li>
+                        <li class="nav-item" data-filter="favorites"><i
+                                class="fa-solid fa-heart"></i> Sevimlilar</li>
+                    </ul>
+                </nav>
+
+                <div>
+                    <div class="nav-section-title">
+                        <span>Pleylistlar</span>
+                        <button class="add-playlist-btn"
+                            id="sidebarAddPlaylistBtn" title="Yangi pleylist">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                    <ul class="nav-list" id="playlistNavList"></ul>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <header class="topbar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" class="search-input" id="searchInput"
+                            placeholder="Qo'shiq, ijrochi yoki pleylist qidirish..." />
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary"
+                            id="openPlaylistModalBtn">
+                            <i class="fa-solid fa-folder-plus"></i> Yangi
+                            pleylist
+                        </button>
+                        <button class="btn btn-primary" id="uploadTriggerBtn">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Audio
+                            yuklash
+                        </button>
+                        <input type="file" id="audioFileInput" accept="audio/*"
+                            multiple hidden />
+                    </div>
+                </header>
+
+                <section class="hero-banner">
+                    <div>
+                        <span class="hero-badge"><i
+                                class="fa-solid fa-sparkles"></i> Shaxsiy
+                            Kutubxona</span>
+                        <h1 class="hero-title" id="viewTitle">Musiqa
+                            kolleksiyangizni tartiblang</h1>
+                        <p class="hero-subtitle">
+                            Kompyuteringizdan MP3, WAV yoki OGG fayllarni
+                            yuklang, maxsus pleylistlar yarating va ijroni bir
+                            joydan boshqaring.
+                        </p>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="statTracks">0</div>
+                            <div class="stat-label">Qo'shiqlar</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statPlaylists">0</div>
+                            <div class="stat-label">Pleylistlar</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statDuration">0m</div>
+                            <div class="stat-label">Davomiylik</div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="dropzone" id="dropzone">
+                    <div class="dropzone-info">
+                        <div class="dropzone-icon"><i
+                                class="fa-solid fa-file-audio"></i></div>
+                        <div>
+                            <div class="dropzone-title">Audio fayllarni shu
+                                yerga sudrab tashlang</div>
+                            <div class="dropzone-hint">MP3, WAV, OGG formatlari
+                                qo'llab-quvvatlanadi</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" id="dropzoneSelectBtn">
+                        <i class="fa-solid fa-upload"></i> Fayl tanlash
+                    </button>
+                </div>
+
+                <section class="tracks-section">
+                    <div class="section-header">
+                        <h2 class="section-title" id="tableSectionTitle">Treklar
+                            ro'yxati</h2>
+                        <span class="playlist-pill" id="trackCountPill"><i
+                                class="fa-solid fa-sliders"></i> 0 ta
+                            trek</span>
+                    </div>
+                    <table class="tracks-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Trek</th>
+                                <th>Pleylist</th>
+                                <th>Vaqt</th>
+                                <th>Amallar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tracksTableBody"></tbody>
+                    </table>
+                </section>
+            </main>
+        </div>
+
+        <footer class="player-bar">
+            <div class="now-playing">
+                <div class="track-cover" id="playerCover"><i
+                        class="fa-solid fa-compact-disc"></i></div>
+                <div class="now-playing-meta">
+                    <div class="track-name" id="playerTitle">Trek
+                        tanlanmagan</div>
+                    <div class="track-artist" id="playerArtist">Ijro etish uchun
+                        trekni bosing</div>
+                </div>
+                <div class="equalizer paused" id="equalizer">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </div>
+            </div>
+
+            <div class="player-controls-center">
+                <div class="transport-buttons">
+                    <button class="icon-btn" id="shuffleBtn"
+                        title="Aralashtirish"><i
+                            class="fa-solid fa-shuffle"></i></button>
+                    <button class="icon-btn" id="prevBtn" title="Oldingi"><i
+                            class="fa-solid fa-backward-step"></i></button>
+                    <button class="play-pause-btn" id="playPauseBtn"
+                        title="Ijro / Pauza"><i
+                            class="fa-solid fa-play"></i></button>
+                    <button class="icon-btn" id="nextBtn" title="Keyingi"><i
+                            class="fa-solid fa-forward-step"></i></button>
+                    <button class="icon-btn" id="repeatBtn"
+                        title="Takrorlash"><i
+                            class="fa-solid fa-repeat"></i></button>
+                </div>
+                <div class="progress-row">
+                    <span id="currentTimeLabel">00:00</span>
+                    <div class="progress-track" id="progressTrack">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <span id="totalTimeLabel">00:00</span>
+                </div>
+            </div>
+
+            <div class="player-extras">
+                <button class="icon-btn" id="muteBtn"
+                    title="Ovozni o'chirish"><i
+                        class="fa-solid fa-volume-high"></i></button>
+                <input type="range" class="volume-slider" id="volumeSlider"
+                    min="0" max="100" value="75" />
+            </div>
+        </footer>
+
+        <div class="modal-backdrop" id="playlistModal">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>Yangi pleylist yaratish</h3>
+                    <button class="icon-btn" id="closeModalBtn"><i
+                            class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form id="playlistForm" class="modal-body">
+                    <label class="form-label" for="playlistNameInput">Pleylist
+                        nomi</label>
+                    <input type="text" id="playlistNameInput" class="form-input"
+                        placeholder="Masalan: Kechki Chill" required />
+
+                    <label class="form-label">Rang tanlang</label>
+                    <div class="color-options" id="colorOptions">
+                        <button type="button" class="color-swatch selected"
+                            data-color="#7c3aed"
+                            style="background: #7c3aed;"></button>
+                        <button type="button" class="color-swatch"
+                            data-color="#06b6d4"
+                            style="background: #06b6d4;"></button>
+                        <button type="button" class="color-swatch"
+                            data-color="#ec4899"
+                            style="background: #ec4899;"></button>
+                        <button type="button" class="color-swatch"
+                            data-color="#10b981"
+                            style="background: #10b981;"></button>
+                        <button type="button" class="color-swatch"
+                            data-color="#f59e0b"
+                            style="background: #f59e0b;"></button>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary"
+                            id="cancelModalBtn">Bekor qilish</button>
+                        <button type="submit"
+                            class="btn btn-primary">Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script src="main.js"></script>
+    </body>
+</html>
